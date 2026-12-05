@@ -63,25 +63,27 @@ app = FastAPI(
 
 
 VERCEL_FRONTEND_URL = (
-    "https://ai-document-fraud-detection-m4otmeenc-doc-shield2.vercel.app"
+    "https://ai-document-fraud-detection-ippjps72-doc-shield2.vercel.app"
 )
 
-ALLOWED_ORIGINS = [
+ALLOWED_ORIGINS = {
     origin.strip().rstrip("/")
     for origin in settings.CORS_ORIGINS
     if origin.strip()
-]
+}
+ALLOWED_ORIGINS.add(VERCEL_FRONTEND_URL)
 
-if VERCEL_FRONTEND_URL not in ALLOWED_ORIGINS:
-    ALLOWED_ORIGINS.append(VERCEL_FRONTEND_URL)
-
-ALLOWED_ORIGINS = list(set(ALLOWED_ORIGINS))
+# Allow preview deployments belonging to this specific Vercel project.
+VERCEL_PREVIEW_ORIGIN_REGEX = (
+    r"^https://ai-document-fraud-detection-[a-z0-9-]+-doc-shield2\\.vercel\\.app$"
+)
 
 logger.info("Configured CORS origins: %s", ALLOWED_ORIGINS)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
+    allow_origins=sorted(ALLOWED_ORIGINS),
+    allow_origin_regex=VERCEL_PREVIEW_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
