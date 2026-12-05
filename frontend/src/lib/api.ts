@@ -84,6 +84,19 @@ export const api = {
     return res.json();
   },
 
+  async compareDocuments(documentIds: string[]) {
+    const res = await fetch(`${API_BASE}/api/v1/documents/compare`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+      body: JSON.stringify({ document_ids: documentIds }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail?.message || err.detail || 'Document comparison failed');
+    }
+    return res.json();
+  },
+
   async getDocument(id: string) {
     const res = await fetch(`${API_BASE}/api/v1/documents/${id}`, {
       headers: { ...getAuthHeader() },
