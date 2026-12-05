@@ -1,30 +1,44 @@
+
 """FastAPI Application entrypoint for DocShield AI."""
 
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from backend.app.core.config import settings
 from backend.app.db.session import engine, SessionLocal
 from backend.app.db.init_db import init_db
-from backend.app.api.v1.endpoints import auth, documents, verifications, dashboard
+from backend.app.api.v1.endpoints import (
+    auth,
+    documents,
+    verifications,
+    dashboard,
+)
 
 
-# Setup logging
+# --------------------------------------------------
+# Logging Configuration
+# --------------------------------------------------
+
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 
 logger = logging.getLogger("docshield")
 
 
+# --------------------------------------------------
+# Application Lifespan
+# --------------------------------------------------
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application startup and shutdown events."""
+    """Initialize database and application services."""
 
     logger.info("Initializing DocShield AI database and services...")
 
@@ -32,6 +46,12 @@ async def lifespan(app: FastAPI):
 
     try:
         init_db(db)
+        logger.info("Database initialization completed.")
+
+    except Exception:
+        logger.exception("Database initialization failed.")
+        raise
+
     finally:
         db.close()
 
@@ -42,28 +62,45 @@ async def lifespan(app: FastAPI):
     logger.info("DocShield AI backend shutting down.")
 
 
+# --------------------------------------------------
+# FastAPI Application
+# --------------------------------------------------
+
 app = FastAPI(
     title=settings.APP_NAME,
-    description="DocShield AI — AI-Based Document Fraud Detection and Verification System API",
+    description=(
+        "DocShield AI — AI-Based Document Fraud Detection "
+        "and Verification System API"
+    ),
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 
+# --------------------------------------------------
 # CORS Configuration
+# --------------------------------------------------
+
+VERCEL_FRONTEND_URL = (
+    "https://ai-document-fraud-detection-m4otmeenc-doc-shield2.vercel.app"
+)
+
 ALLOWED_ORIGINS = [
-    origin.rstrip("/")
+    origin.strip().rstrip("/")
     for origin in settings.CORS_ORIGINS
+    if origin.strip()
 ]
 
-# Allow production Vercel frontend
-VERCEL_FRONTEND_URL = "https://ai-document-fraud-detection.vercel.app"
-
+# Add production Vercel frontend
 if VERCEL_FRONTEND_URL not in ALLOWED_ORIGINS:
     ALLOWED_ORIGINS.append(VERCEL_FRONTEND_URL)
 
+# Remove duplicate origins
+ALLOWED_ORIGINS = list(set(ALLOWED_ORIGINS))
+
+logger.info("Configured CORS origins: %s", ALLOWED_ORIGINS)
 
 app.add_middleware(
     CORSMiddleware,
@@ -74,86 +111,94 @@ app.add_middleware(
 )
 
 
-# Include Routers
+# --------------------------------------------------
+# API Routers
+# --------------------------------------------------
+
 app.include_router(
     auth.router,
     prefix=f"{settings.API_V1_STR}/auth",
-    tags=["Authentication"]
+    tags=["Authentication"],
 )
 
 app.include_router(
     documents.router,
     prefix=f"{settings.API_V1_STR}/documents",
-    tags=["Documents"]
+    tags=["Documents"],
 )
 
 app.include_router(
     verifications.router,
     prefix=f"{settings.API_V1_STR}/verifications",
-    tags=["Verifications"]
+    tags=["Verifications"],
 )
 
 app.include_router(
     dashboard.router,
     prefix=f"{settings.API_V1_STR}/dashboard",
-    tags=["Dashboard"]
+    tags=["Dashboard"],
 )
 
 
-# Operational Endpoints
+# --------------------------------------------------
+# Health Check Endpoint
+# --------------------------------------------------
 
 @app.get("/health", tags=["Operational"])
 def health_check():
-    """Liveness probe indicating service is running."""
+    """Check whether the application is running."""
 
     return {
         "status": "healthy",
         "service": settings.APP_NAME,
-        "environment": settings.APP_ENV
+        "environment": settings.APP_ENV,
     }
 
 
+# --------------------------------------------------
+# Readiness Check Endpoint
+# --------------------------------------------------
+
 @app.get("/ready", tags=["Operational"])
 def readiness_check():
-    """Readiness probe checking database connectivity."""
-
-    db_healthy = False
+    """Check database connectivity and service readiness."""
 
     try:
         with engine.connect() as conn:
-            conn.execute(
-                conn.dialect.statement_compiler(
-                    conn.dialect, None
-                ).process(None)
-            ) if hasattr(conn, "ping") else None
+            conn.execute(text("SELECT 1"))
 
-            db_healthy = True
+        return {
+            "status": "ready",
+            "database": "connected",
+            "storage": settings.STORAGE_TYPE,
+            "worker_mode": settings.WORKER_MODE,
+        }
 
-    except Exception as e:
-        logger.warning(f"Database readiness probe failed: {e}")
+    except Exception:
+        logger.exception("Database readiness probe failed.")
 
-    if not db_healthy:
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={
                 "status": "not_ready",
-                "database": "disconnected"
-            }
+                "database": "disconnected",
+            },
         )
 
-    return {
-        "status": "ready",
-        "database": "connected",
-        "storage": settings.STORAGE_TYPE,
-        "worker_mode": settings.WORKER_MODE
-    }
 
+# --------------------------------------------------
+# Root Endpoint
+# --------------------------------------------------
 
 @app.get("/", tags=["Operational"])
 def root_endpoint():
+    """Return API information."""
 
     return {
-        "message": "Welcome to DocShield AI — AI-Based Document Fraud Detection and Verification System API",
+        "message": (
+            "Welcome to DocShield AI — AI-Based Document "
+            "Fraud Detection and Verification System API"
+        ),
         "docs": "/docs",
-        "version": "1.0.0"
+        "version": "1.0.0",
     }
