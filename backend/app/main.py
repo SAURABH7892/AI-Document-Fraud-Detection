@@ -65,13 +65,14 @@ app = FastAPI(
 VERCEL_FRONTEND_URL = (
     "https://ai-document-fraud-detection-ippjps72-doc-shield2.vercel.app"
 )
+VERCEL_PRODUCTION_URL = "https://ai-document-fraud-detection.vercel.app"
 
 ALLOWED_ORIGINS = {
     origin.strip().rstrip("/")
     for origin in settings.CORS_ORIGINS
     if origin.strip()
 }
-ALLOWED_ORIGINS.add(VERCEL_FRONTEND_URL)
+ALLOWED_ORIGINS.update({VERCEL_FRONTEND_URL, VERCEL_PRODUCTION_URL})
 
 # Allow preview deployments belonging to this specific Vercel project.
 VERCEL_PREVIEW_ORIGIN_REGEX = (
