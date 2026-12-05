@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, CheckCircle2, GitCompareArrows, Loader2, ShieldAlert, UploadCloud } from 'lucide-react';
+import { AlertCircle, CheckCircle2, GitCompare, Loader2, ShieldAlert, UploadCloud } from 'lucide-react';
 import { api } from '@/lib/api';
 import { DocumentItem } from '@/types';
 import { AuthGuard } from '@/components/AuthGuard';
@@ -23,7 +23,7 @@ type ComparisonResult = {
   review_recommended: boolean;
 };
 
-const labelFor = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const labelFor = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function CompareDocumentsPage() {
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
@@ -81,7 +81,7 @@ export default function CompareDocumentsPage() {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-sky-700 mb-2">
-              <GitCompareArrows className="w-5 h-5" />
+              <GitCompare className="w-5 h-5" />
               <span className="text-xs font-bold uppercase tracking-wider">Cross-Document Intelligence</span>
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Compare Academic Documents</h1>
@@ -136,7 +136,7 @@ export default function CompareDocumentsPage() {
               disabled={selected.length < 2 || comparing}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {comparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompareArrows className="w-4 h-4" />}
+              {comparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <GitCompare className="w-4 h-4" />}
               {comparing ? 'Comparing…' : 'Compare selected documents'}
             </button>
             <span className="text-xs text-slate-500">Your documents remain private to your account.</span>
