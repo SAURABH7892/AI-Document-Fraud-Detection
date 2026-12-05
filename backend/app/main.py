@@ -75,7 +75,7 @@ ALLOWED_ORIGINS.add(VERCEL_FRONTEND_URL)
 
 # Allow preview deployments belonging to this specific Vercel project.
 VERCEL_PREVIEW_ORIGIN_REGEX = (
-    r"^https://ai-document-fraud-detection-[a-z0-9-]+-doc-shield2\\.vercel\\.app$"
+    r"^https://ai-document-fraud-detection-[a-z0-9-]+-doc-shield2\.vercel\.app$"
 )
 
 logger.info("Configured CORS origins: %s", ALLOWED_ORIGINS)
