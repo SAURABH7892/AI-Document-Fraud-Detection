@@ -17,6 +17,7 @@ from backend.app.api.v1.endpoints import (
     documents,
     verifications,
     dashboard,
+    document_comparisons,
 )
 
 logging.basicConfig(
@@ -109,6 +110,12 @@ app.include_router(
     dashboard.router,
     prefix=f"{settings.API_V1_STR}/dashboard",
     tags=["Dashboard"],
+)
+
+app.include_router(
+    document_comparisons.router,
+    prefix=f"{settings.API_V1_STR}/documents",
+    tags=["Cross-Document Intelligence"],
 )
 
 
