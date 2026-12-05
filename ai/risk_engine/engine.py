@@ -123,7 +123,12 @@ class RiskEngine:
             })
 
         # 4. ML Model prediction incorporation (if available)
-        if ml_prediction and ml_prediction.get("is_available") and ml_prediction.get("fraud_probability") is not None:
+        ml_available = bool(
+            ml_prediction
+            and ml_prediction.get("is_available")
+            and ml_prediction.get("fraud_probability") is not None
+        )
+        if ml_available:
             fraud_prob = ml_prediction["fraud_probability"]
             # Weight ML model cleanly alongside deterministic forensics
             ml_contribution = fraud_prob * 25.0
@@ -149,16 +154,45 @@ class RiskEngine:
         # Clamp score to [0.0, 100.0]
         final_score = min(100.0, max(0.0, score))
 
-        # Calibrate risk tier
+        # Calibrate anomaly risk separately from verification completeness.
+        # A low anomaly score is not proof of authenticity when key checks are unavailable.
         if final_score < 25.0:
             risk_level = "LOW_RISK"
-            recommendation = "Document exhibits uniform forensic integrity with clean structural properties. No suspicious alteration or counterfeiting traces detected."
+            recommendation = "Forensic signals show few detected anomalies. This result does not establish document authenticity."
         elif final_score < 55.0:
             risk_level = "MEDIUM_RISK"
-            recommendation = "Document displays minor anomalies, compression variance, or degraded OCR legibility. Secondary human review advised to inspect highlighted regions."
+            recommendation = "Document displays anomalies or degraded OCR legibility. Secondary human review advised to inspect highlighted regions."
         else:
             risk_level = "HIGH_RISK"
-            recommendation = "Multiple high-severity anomalies detected (e.g. metadata software signatures, copy-move clusters, or MRZ/math mismatches). Direct credential issuer verification recommended."
+            recommendation = "Multiple or significant anomalies were detected. Direct credential issuer verification and human review are recommended."
+
+        # A clean forensic score must not be presented as verified when the model,
+        # issuer check, or primary academic fields are unavailable.
+        if risk_level == "LOW_RISK" and (
+            not ml_available or not issuer_configured or missing_critical
+        ):
+            risk_level = "INCONCLUSIVE"
+            limitations = []
+            if not ml_available:
+                limitations.append("the supervised ML model is unavailable")
+            if not issuer_configured:
+                limitations.append("external issuer verification is not configured")
+            if missing_critical:
+                limitations.append(
+                    f"primary fields were not extracted ({', '.join(missing_critical)})"
+                )
+            recommendation = (
+                "No strong forensic anomaly was detected, but authenticity cannot be confirmed because "
+                + "; ".join(limitations)
+                + ". Manual review or verification with the issuing institution is required."
+            )
+            evidence.append({
+                "signal": "assessment_completeness",
+                "category": "GENERAL_INTEGRITY",
+                "severity": "INFO",
+                "impact": "Review required",
+                "finding": recommendation
+            })
 
         # Truthful issuer status
         issuer_status = "Issuer verification unavailable (Not configured)"
