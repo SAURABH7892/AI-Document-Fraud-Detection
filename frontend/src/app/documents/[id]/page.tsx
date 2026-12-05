@@ -97,13 +97,13 @@ export default function DocumentDetailPage() {
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200 max-w-lg mx-auto shadow-sm space-y-4">
             <div className="flex justify-between text-xs font-semibold text-slate-700">
-              <span>Stage: {jobStatus?.current_stage || 'PROCESSING'}</span>
-              <span>{jobStatus?.progress_percent || 30}%</span>
+              <span>Stage: {jobStatus?.current_stage ?? 'QUEUED'}</span>
+              <span>{jobStatus?.progress_percent ?? 0}%</span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
               <div
                 className="bg-sky-600 h-2.5 rounded-full transition-all duration-500"
-                style={{ width: `${jobStatus?.progress_percent || 30}%` }}
+                style={{ width: `${jobStatus?.progress_percent ?? 0}%` }}
               />
             </div>
             <p className="text-[11px] text-slate-400">
