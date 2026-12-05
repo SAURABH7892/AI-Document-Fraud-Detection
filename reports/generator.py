@@ -97,7 +97,11 @@ class VerificationReportGenerator:
         elif risk_level == "MEDIUM_RISK":
             badge_color = colors.HexColor("#B45309")
             badge_bg = colors.HexColor("#FEF3C7")
-            badge_text = "MEDIUM RISK / SUSPICIOUS ANOMALIES"
+            badge_text = "MEDIUM RISK / REVIEW ADVISED"
+        elif risk_level == "INCONCLUSIVE":
+            badge_color = colors.HexColor("#475569")
+            badge_bg = colors.HexColor("#F1F5F9")
+            badge_text = "INCONCLUSIVE / MANUAL REVIEW REQUIRED"
         else:
             badge_color = colors.HexColor("#B91C1C")
             badge_bg = colors.HexColor("#FEE2E2")
