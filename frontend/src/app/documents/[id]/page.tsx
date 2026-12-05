@@ -176,6 +176,8 @@ export default function DocumentDetailPage() {
               ? 'bg-emerald-50/60 border-emerald-200 text-emerald-900'
               : verification.risk_level === 'MEDIUM_RISK'
               ? 'bg-amber-50/60 border-amber-200 text-amber-900'
+              : verification.risk_level === 'INCONCLUSIVE'
+              ? 'bg-slate-50 border-slate-200 text-slate-800'
               : 'bg-rose-50/60 border-rose-200 text-rose-900'
           }`}
         >
