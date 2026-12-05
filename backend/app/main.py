@@ -19,11 +19,6 @@ from backend.app.api.v1.endpoints import (
     dashboard,
 )
 
-
-# --------------------------------------------------
-# Logging Configuration
-# --------------------------------------------------
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -32,10 +27,6 @@ logging.basicConfig(
 logger = logging.getLogger("docshield")
 
 
-# --------------------------------------------------
-# Application Lifespan
-# --------------------------------------------------
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize database and application services."""
@@ -43,28 +34,19 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing DocShield AI database and services...")
 
     db = SessionLocal()
-
     try:
         init_db(db)
         logger.info("Database initialization completed.")
-
     except Exception:
         logger.exception("Database initialization failed.")
         raise
-
     finally:
         db.close()
-
-    logger.info("Startup complete. DocShield AI backend ready.")
 
     yield
 
     logger.info("DocShield AI backend shutting down.")
 
-
-# --------------------------------------------------
-# FastAPI Application
-# --------------------------------------------------
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -79,10 +61,6 @@ app = FastAPI(
 )
 
 
-# --------------------------------------------------
-# CORS Configuration
-# --------------------------------------------------
-
 VERCEL_FRONTEND_URL = (
     "https://ai-document-fraud-detection-m4otmeenc-doc-shield2.vercel.app"
 )
@@ -93,11 +71,9 @@ ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
-# Add production Vercel frontend
 if VERCEL_FRONTEND_URL not in ALLOWED_ORIGINS:
     ALLOWED_ORIGINS.append(VERCEL_FRONTEND_URL)
 
-# Remove duplicate origins
 ALLOWED_ORIGINS = list(set(ALLOWED_ORIGINS))
 
 logger.info("Configured CORS origins: %s", ALLOWED_ORIGINS)
@@ -110,10 +86,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-# --------------------------------------------------
-# API Routers
-# --------------------------------------------------
 
 app.include_router(
     auth.router,
@@ -140,10 +112,6 @@ app.include_router(
 )
 
 
-# --------------------------------------------------
-# Health Check Endpoint
-# --------------------------------------------------
-
 @app.get("/health", tags=["Operational"])
 def health_check():
     """Check whether the application is running."""
@@ -154,10 +122,6 @@ def health_check():
         "environment": settings.APP_ENV,
     }
 
-
-# --------------------------------------------------
-# Readiness Check Endpoint
-# --------------------------------------------------
 
 @app.get("/ready", tags=["Operational"])
 def readiness_check():
@@ -185,10 +149,6 @@ def readiness_check():
             },
         )
 
-
-# --------------------------------------------------
-# Root Endpoint
-# --------------------------------------------------
 
 @app.get("/", tags=["Operational"])
 def root_endpoint():
