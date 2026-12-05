@@ -119,8 +119,9 @@ def test_risk_engine_scoring():
         },
         issuer_configured=False
     )
-    assert assessment.risk_level == "LOW_RISK"
+    assert assessment.risk_level == "INCONCLUSIVE"
     assert assessment.risk_score < 30.0
+    assert "authenticity cannot be confirmed" in assessment.recommendation.lower()
     assert "unavailable" in assessment.issuer_verification_status.lower()
 
 # ==========================================
@@ -221,7 +222,7 @@ def test_full_analysis_and_report_generation():
     detail_res = client.get(f"/api/v1/verifications/by-document/{doc_id}", headers=headers)
     assert detail_res.status_code == 200
     verif_data = detail_res.json()
-    assert verif_data["risk_level"] in ["LOW_RISK", "MEDIUM_RISK", "HIGH_RISK"]
+    assert verif_data["risk_level"] in ["LOW_RISK", "MEDIUM_RISK", "HIGH_RISK", "INCONCLUSIVE"]
     assert len(verif_data["fields"]) > 0
     assert len(verif_data["forensics"]) > 0
     assert "report_id" in verif_data
