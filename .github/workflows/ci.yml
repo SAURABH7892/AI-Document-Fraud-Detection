@@ -1,3 +1,4 @@
+
 name: DocShield AI CI Pipeline
 
 on:
@@ -31,17 +32,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
           pip install pytest httpx email-validator
+
       - name: Train and verify ML baseline model
         run: |
           python -m ai.training.train
 
       - name: Run Backend Pytest suite
-        run: |
-          python -m pytest backend/tests/test_api.py -v
         env:
           PYTHONPATH: ${{ github.workspace }}
-
-
+          SECRET_KEY: "test-only-secret-key-for-github-actions"
+        run: |
+          python -m pytest backend/tests/test_api.py -v
 
   frontend-build:
     name: Frontend TypeScript & Next.js Build
