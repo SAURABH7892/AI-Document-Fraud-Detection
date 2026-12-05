@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Shield, LayoutDashboard, UploadCloud, FileText, Settings, LogOut, LogIn, UserCheck } from 'lucide-react';
+import { LayoutDashboard, UploadCloud, FileText, Settings, LogOut } from 'lucide-react';
 import { api } from '@/lib/api';
 import { User } from '@/types';
 
@@ -41,16 +42,15 @@ export const Navbar = () => {
     <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
-            <Shield className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="font-bold text-lg text-slate-900 tracking-tight flex items-center gap-1.5">
-              DocShield <span className="text-sky-600 text-xs px-1.5 py-0.5 bg-sky-50 rounded border border-sky-200 font-semibold">AI</span>
-            </span>
-            <p className="text-[10px] text-slate-400 font-medium leading-none">Document Fraud Detection</p>
-          </div>
+        <Link href="/" aria-label="DocShield AI home" className="flex items-center group">
+          <Image
+            src="/docshield-logo.svg"
+            alt="DocShield AI — Trust Every Document"
+            width={190}
+            height={44}
+            priority
+            className="h-11 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+          />
         </Link>
 
         {/* Navigation Items (Visible only when logged in) */}
