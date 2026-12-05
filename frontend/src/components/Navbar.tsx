@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, UploadCloud, FileText, Settings, LogOut, GitCompareArrows } from 'lucide-react';
+import { LayoutDashboard, UploadCloud, FileText, Settings, LogOut, GitCompare } from 'lucide-react';
 import { api } from '@/lib/api';
 import { User } from '@/types';
 
@@ -35,7 +35,7 @@ export const Navbar = () => {
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/upload', label: 'Upload & Screen', icon: UploadCloud },
     { href: '/history', label: 'Audit History', icon: FileText },
-    { href: '/compare', label: 'Compare Documents', icon: GitCompareArrows },
+    { href: '/compare', label: 'Compare Documents', icon: GitCompare },
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
 
